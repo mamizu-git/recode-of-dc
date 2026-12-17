@@ -138,8 +138,9 @@
 
   loadDeck();
 
-  // ===== 基準DP（前回試合後DP）を localStorage に保存・読込 =====
-  const keyFor = (player) => `dp:baseline:${player || ''}`;
+  // ===== 大会ごとのDP管理 =====
+  const SEASON = '2026-12';
+  const keyFor = (player) => `dp:baseline:${SEASON}:${player || ''}`;
 
   function getBaseline(player) {
     const saved = localStorage.getItem(keyFor(player));
@@ -286,6 +287,6 @@
 
   // デバッグ表示
   document.getElementById('env').textContent = `Origin: ${location.origin}`;
-  document.getElementById('version').textContent = `Version: 1.6.0`;
+  document.getElementById('version').textContent = `Version: 1.6.1`;
 </script>
 </html>
