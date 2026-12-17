@@ -51,14 +51,14 @@
   <label>対戦相手のデッキ</label>
   <div class="choice-group">
     <div class="choice-grid" id="opponent-buttons">
-      <label><input type="radio" name="opponent" value="獄神エルフェン"><span>獄神エルフェン</span></label>
-      <label><input type="radio" name="opponent" value="エルフェンキラチュ"><span>エルフェンキラチュ</span></label>
-      <label><input type="radio" name="opponent" value="ドラゴンテイル"><span>ドラゴンテイル</span></label>
-      <label><input type="radio" name="opponent" value="道化の一座"><span>道化の一座</span></label>
-      <label><input type="radio" name="opponent" value="獄神FTK"><span>獄神FTK</span></label>
+      <label><input type="radio" name="opponent" value="三幻魔"><span>三幻魔</span></label>
+      <label><input type="radio" name="opponent" value="光と闇烙印"><span>光と闇烙印</span></label>
+      <label><input type="radio" name="opponent" value="ヤミー"><span>ヤミー</span></label>
+      <label><input type="radio" name="opponent" value="破械"><span>破械</span></label>
+      <label><input type="radio" name="opponent" value="ウィッチクラフト"><span>ウィッチクラフト</span></label>
+      <label><input type="radio" name="opponent" value="ブラックマジシャン"><span>ブラックマジシャン</span></label>
       <label><input type="radio" name="opponent" value="幻影騎士団"><span>幻影騎士団</span></label>
-      <label><input type="radio" name="opponent" value="アルトメギア"><span>アルトメギア</span></label>
-      <label><input type="radio" name="opponent" value="閃刀姫"><span>閃刀姫</span></label>
+      <label><input type="radio" name="opponent" value="ドラゴンテイル"><span>ドラゴンテイル</span></label>
       <label><input type="radio" name="opponent" value="M∀LICE"><span>M∀LICE</span></label>
       <label><input type="radio" name="opponent" value="不明"><span>不明</span></label>
       <!-- その他 -->
@@ -98,9 +98,13 @@
 
 <script>
   // ===== 設定 =====
-  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx1LfbJNI-sgUERMmGB34gDxT6r25XXXUy5A6vsSnBbv0Zme2rEqSeobvRNEkK1h1O-6Q/exec';
+  const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyEuuQUjQEQUMn5U0BrfzVgQZ_Mp5aUTsF-w90rESbuMyne8-jj0sFsKxbHvnCRa3JZLA/exec';
   const API_KEY  = 'afa34o23r510t73ewf3';
-  const DP_STEP  = 1000;           // 勝ち:+1000 / 負け:-1000（必要なら変更）
+  // ===== DP増減の設定 =====
+  const DP_CHANGE = {
+    '先攻': { win: 900,  lose: -1000 },
+    '後攻': { win: 1000, lose: -900  },
+  };
 
   // ===== 参照 =====
   const params       = new URLSearchParams(location.search);
@@ -157,16 +161,17 @@
     submitBtn.disabled = !(playerFilled && opponentChecked && turnChecked && resultChecked && estFilled);
   }
 
+  // 先後と結果に応じて推定DPを自動計算
   function recalcDpEst() {
     const player = playerEl.value.trim();
     const baseline = getBaseline(player);
-    const res  = form.querySelector('input[name="result"]:checked')?.value;
+    const turn = form.querySelector('input[name="turn"]:checked')?.value;
+    const res = form.querySelector('input[name="result"]:checked')?.value;
 
-    if (!player || !res) return; // 条件が揃っていなければ何もしない
+    // 条件が揃っていなければ何もしない
+    if (!player || !turn || !res) return;
 
-    let est = baseline + (res === 'win' ? +DP_STEP : -DP_STEP);
-    // 既にユーザーが手で編集していたら尊重したいが、
-    // 結果変更時は推定で上書きする方が分かりやすいので上書き
+    let est = baseline + DP_CHANGE[turn][res];
     est = Math.max(0, est);  // DPは0未満にしない
     dpEstEl.value = String(est);
   }
@@ -190,6 +195,7 @@
   // turn 選択で送信可否を更新
   document.querySelectorAll('input[name="turn"]').forEach(radio => {
     radio.addEventListener('change', () => {
+      recalcDpEst();
       updateSubmitState();
     });
   });
@@ -280,6 +286,6 @@
 
   // デバッグ表示
   document.getElementById('env').textContent = `Origin: ${location.origin}`;
-  document.getElementById('version').textContent = `Version: 1.5.5`;
+  document.getElementById('version').textContent = `Version: 1.6.0`;
 </script>
 </html>
